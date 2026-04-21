@@ -25,11 +25,21 @@
         android:layout_width="match_parent"/>
 
     <EditText
-        android:id="@+id/edit_question"
+        android:id="@+id/edit_op"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/edit_question" />
-
+        android:hint="@string/edit_op" />
+    <EditText
+        android:id="@+id/edit_num1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/edit_num1" />
+    <EditText
+        android:id="@+id/edit_num2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/edit_num2" />
+   
     <Button
         android:id="@+id/button_send"
         android:layout_width="wrap_content"

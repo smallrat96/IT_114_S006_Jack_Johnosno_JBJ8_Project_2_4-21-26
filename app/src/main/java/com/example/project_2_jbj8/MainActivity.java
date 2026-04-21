@@ -1,4 +1,4 @@
-package com.example.qaclient;
+package com.example.project_2_jbj8;
 
 import android.content.Intent;
 import android.os.Bundle;

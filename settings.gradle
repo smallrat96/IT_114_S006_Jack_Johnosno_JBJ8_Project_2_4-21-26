@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "QA Client"
+rootProject.name = "Project 2"
 include ':app'

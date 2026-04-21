@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.example.qaclient'
+    namespace 'com.example.project_2_jbj8'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.example.qaclient"
+        applicationId "com.example.project_2_jbj8"
         minSdk 25
         targetSdk 34
         versionCode 1

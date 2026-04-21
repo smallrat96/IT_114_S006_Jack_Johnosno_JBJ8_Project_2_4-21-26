@@ -1,4 +1,4 @@
-package com.example.qaclient;
+package com.example.project_2_jbj8;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -25,9 +25,8 @@ public class CommunicateActivity extends AppCompatActivity {
     private PrintWriter out = null;
     private Scanner in = null;
     private TextView tv;
-
-    // In onCreate, connect to the server, and then wait for the
-    // user to input the question and press the button
+    private String hostname;
+    private int port;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,9 +41,9 @@ public class CommunicateActivity extends AppCompatActivity {
         });
         StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
         StrictMode.setThreadPolicy(policy);// got an error because i didnt have this in both main and communicate
-
-        int port;
-        String hostname;
+        //define them in the scope of the class rather than oncreate  
+        //int port;
+        //String hostname;
 
         // Get the hostname from the intent
 
@@ -60,7 +59,9 @@ public class CommunicateActivity extends AppCompatActivity {
         tv = (TextView) findViewById(R.id.text_answer);
 
         // Try to open the connection to the server
-
+        
+        //i removed the initial connection to the server because I wanted to handle all the logic sequentially in the sendQuestion method
+        /* 
         try
         {
             socket = new Socket(hostname, port);
@@ -75,27 +76,21 @@ public class CommunicateActivity extends AppCompatActivity {
             tv.setText("Problem: " + e.toString());
             socket = null;
         }
+            */
 
     } // end onCreate
 
     public void sendQuestion(View view)
     {
-        EditText et;
-        String user_question;
+        EditText etop = findViewById(R.id.edit_op);
+        EditText etNum1 = findViewById(R.id.edit_num1);
+        EditText etNum2 = findViewById(R.id.edit_num2);
+      
+        //String user_question;
         String answer;
-        boolean finished = false;
-
-        // are we connected?
-
-        if(socket == null)
-        {
-            tv.setText("Not connected.");
-        }
-        else
-        {
+        //boolean finished = false;
             // get the question to send to the server (place it in "user_question")
-            et = (EditText) findViewById(R.id.edit_question);
-            user_question = et.getText().toString().trim(); //toString and trim to clean the input so less erroneous cases that could bow the app up
+            //user_question = et.getText().toString().trim(); //toString and trim to clean the input so less erroneous cases that could bow the app up
             // YYY
 
             // if the (input) question is "quit", we're finished; let
@@ -104,47 +99,30 @@ public class CommunicateActivity extends AppCompatActivity {
             // to "raise the flag" locally.  Otherwise, just send the
             // question and get a response
 
-            if (user_question.equalsIgnoreCase("quit"))
+            try
             {
-                out.println("quit");
-                finished = true;
+              // reconnect each click (server handles one request then closes)
+              socket = new Socket(hostname, port); //reconnect the socket each time
+              out = new PrintWriter(socket.getOutputStream(), true); //reconnect the output writer each time
+              in = new Scanner(new InputStreamReader(socket.getInputStream())); //reconnect the input scanner each time
+              //send the user input to the server in this exact order :D : operation, num1, num2
+              out.println(etop.getText().toString().trim().toLowerCase());
+              out.println(etNum1.getText().toString().trim());
+              out.println(etNum2.getText().toString().trim());
+              //get the answer from server
+              answer = in.nextLine();
+              //display answer
+              tv.setText("Answer: " + answer);
+              //close connections
+              out.close();
+              in.close();
+              socket.close();
+              socket = null;
             }
-            else
+            catch (IOException e)
             {
-                // send question to server
-
-                out.println(user_question);
-
-                // read response (into answer) and display it
-                answer = in.nextLine();
-                tv.setText("Answer: " + answer);
-                // YYY
+              tv.setText("Problem: " + e.toString());
             }
-
-            // if we're finished, close the connection
-
-            if(finished)
-            {
-                try
-                {
-                    out.close();
-                    in.close();
-                    socket.close();
-
-                // set socket back to null to indicate that we're disconnected
-
-                    socket = null;
-
-                    tv.setText("Finished.  Connection closed.");
-                }
-                catch (IOException e)  // socket problems
-                {
-                    tv.setText("Problem: " + e.toString());
-                }
-
-            }
-
-        }
 
     } // end sendQuestion
 
